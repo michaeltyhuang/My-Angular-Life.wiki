@@ -1,0 +1,201 @@
+测试：
+
+1.core javascript
+
+var global = (function () {
+   return this;
+}());
+
+// 反例
+myname = "global"; // 全局变量
+function func() {
+    alert(myname); // "undefined"
+    var myname = "local";
+    alert(myname); // "local"
+}
+func();
+
+myname = "global"; // global variable
+function func() {
+   var myname; // 等同于 -> var myname = undefined;
+   alert(myname); // "undefined"
+   myname = "local";
+   alert(myname); // "local"
+}
+func();
+
+for in
+
+2. function expression and function declaration
+
+函数声明:
+function 函数名称 (参数：可选){ 函数体 }
+
+函数表达式：
+unction 函数名称（可选）(参数：可选){ 函数体 }
+
+  function foo(){
+    return bar();
+  }
+  //foo();
+  function bar(){
+    return baz();
+  }
+  function baz(){
+    debugger;
+  }
+  foo();
+/////////////////////////////////////
+	var a = function a1(){
+		debugger;
+		b();
+	}
+
+	//a(); this will go wrong
+
+	var b = function b1(){ // b1 can be miss , and give it a 'b'
+		c();
+	}
+
+	var c = function c1(){
+		debugger;
+	}
+
+	a();
+
+3.module 模式 
+var Calculator = function (eq) {
+    //这里可以声明私有成员
+    var eqCtl = document.getElementById(eq);
+
+    return {
+        // 暴露公开的成员
+        add: function (x, y) {
+            var val = x + y;
+            eqCtl.innerHTML = val;
+        }
+    };
+};
+//baidu.com
+var calc = Calculator('lg')
+
+	匿名闭包
+	(function () {
+	    // ... 所有的变量和function都在这里声明，并且作用域也只能在这个匿名闭包里
+	    // ...但是这里的代码依然可以访问外部全局的对象
+	}());
+
+	引用全局变量
+	(function ($, YAHOO) {
+	    // 这里，我们的代码就可以使用全局的jQuery对象了，YAHOO也是一样
+	} (jQuery, YAHOO));
+	测试 ：
+	var x = 1;
+	var y = 2;
+	function a(){
+	 	var x = 100;
+		var y= 200;
+		(function (x, y) {
+			   console.log(x);
+			   console.log(y);
+		} (x, y));
+
+	}
+	a();
+
+	var blogModule = (function () {
+	    var my = {}
+	    var privateName = "Michael T Y Huang";
+
+	    function privateAddTopic(data) {
+	        console.log('private add to topic method ',data);
+	    }
+
+	    my.name = privateName;
+	    my.publicAddTopic = function (data) {
+	        privateAddTopic(data);
+	    };
+
+	    return my;
+	} ());
+	// 继续装饰
+	blogModule = (function (my) {
+	    my.publicAddPhoto = function (photo) {
+	         console.log('private add photo method ',photo);
+	    };
+	    return my;
+	} (blogModule)); 
+	// 克隆和重写
+	var anotherBlogModule = (function (old) {
+	    var my = {};
+
+	    for (var key in old) {
+	        if (old.hasOwnProperty(key)) {
+	            my[key] = old[key];
+	        }
+	    }
+
+	    var oldAddPhotoMethod = old.publicAddPhoto;
+	    my.publicAddPhoto = function () {
+	        oldAddPhotoMethod();
+	        console.log('This is new add phote method');
+	    };
+
+	    return my;
+	} (blogModule));
+
+4.自执行函数
+// 下面这个function在语法上是没问题的，但是依然只是一个语句
+// 加上括号()以后依然会报错，因为分组操作符需要包含表达式
+ 
+function foo(){ /* code */ }(); // SyntaxError: Unexpected token )
+ 
+// 但是如果你在括弧()里传入一个表达式，将不会有异常抛出
+// 但是foo函数依然不会执行
+function foo(){ /* code */ }( 1 );
+ 
+// 因为它完全等价于下面这个代码，一个function声明后面，又声明了一个毫无关系的表达式： 
+function foo(){ /* code */ }
+ 
+( 1 );
+
+(function(){console.log(1)}())
+2,function(){console.log(1)}()
+!function(){console.log(1)}()
+~function(){console.log(1)}()
++function(){console.log(1)}()
+-function(){console.log(1)}()
+
+用闭包保存状态
+var array = [];
+
+for(var i=0;i<3;i++){
+	array[i] = function(){
+		console.log(i);
+	}
+}
+
+var array = [];
+
+for(var i=0;i<3;i++){
+	(function(i){
+		array[i] = function(){
+			console.log(i);
+		}
+	}(i))
+}
+
+5. arguments 
+	arguments
+	arguments.callee
+	function.caller
+
+	function callerDemo() {
+		console.log(arguments);
+	    console.log(arguments.callee.caller,' ha ha ');
+	}
+	function handleCaller() {
+	     callerDemo(1,2,3);
+	}
+
+
