@@ -251,7 +251,7 @@ function foo() {
 
 手动设置 this 
 
-call apply bind 
+call apply bind .
 
 
 
