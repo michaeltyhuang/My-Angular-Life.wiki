@@ -1,0 +1,212 @@
+---------------ngMock:
+https://github.com/angular/angular.js/tree/master/src/ngMock
+bower.json
+"devDependencies": {
+	"angular-mocks": "1.2.14",
+},
+test-config.js
+'angular-mocks': 'components/angular-mocks/angular-mocks',
+'angular-mocks': {
+	'deps': ['angular']
+}
+beforeEach(function(){
+	inject(function($rootScope,$timeout){
+
+	})
+})
+
+it('should update the number of tables when adding a client', inject(function($rootScope, $compile, $templateCache) {
+
+	$templateCache.put('scripts/templates/restaurant.html', restaurantTemplate);
+
+	var element = angular.element('<restaurant></restaurant>');
+	var linkFn = $compile(element);
+	restaurant = linkFn($rootScope);
+	$rootScope.$apply();
+
+	var $scope = element.scope();
+
+}));
+
+--------------------karma
+http://karma-runner.github.io/0.12/index.html  //里面非常详细，基本所有都包含了。
+package.json
+"grunt-karma": "0.8.3",
+"karma": "0.12.16",
+"karma-jasmine": "0.2.2",
+"karma-requirejs": "0.2.0",
+"karma-js-coverage": "0.4.0",
+"karma-teamcity-reporter": "0.1.2",
+"karma-chrome-launcher": "0.1.2",
+"karma-firefox-launcher": "0.1.3",
+"karma-phantomjs-launcher": "0.1.1",
+"karma-ie-launcher": "0.1.1",
+
+gruntfile.js
+karma: {
+	options: {
+		configFile: 'test/cfg/unit/karma-unit.conf.js'
+	},
+	// unit test - watching
+	test: {
+		configFile: 'test/cfg/unit/karma-unit.conf.js',
+		singleRun: false, // start and leave the test server running
+		autoWatch: true, // re-run tests whenever something changes
+		port: testConfig.test.port,
+		runnerPort: testConfig.test.port + 20,
+		browsers: testConfig.test.browsers,
+		exclude: ['test/cfg/unit/env/dist-env.js'],
+		preprocessors: {}, // must be empty so default html-transform doesn't kick in
+		reporters: ['progress']
+	},
+
+	// unit test - run once
+	build: {
+		configFile: 'test/cfg/unit/karma-unit.conf.js',
+		singleRun: true, // run once and quit
+		autoWatch: false, // no need to watch files
+		port: testConfig.build.port,
+		runnerPort: testConfig.build.port + 50,
+		browsers: testConfig.build.browsers,
+		exclude: ['test/cfg/unit/env/dist-env.js'],
+		preprocessors: {
+			'src/uui-trade-blotter/**/*.js': 'coverage'
+		},
+
+		coverageReporter: {
+			dir: moduleConfig.coverageDist,
+			reporters: [
+				{type: 'html', dir: moduleConfig.coverageDist},
+				{type: 'teamcity'},
+				{type: 'text-summary'}
+			]
+		},
+
+		reporters: ['teamcity', 'coverage'] // no progress as it messes with teamcity logs
+	},
+
+	// unit test - run once against the min version
+	postbuild: {
+		configFile: 'test/cfg/unit/karma-unit.conf.js',
+		singleRun: true, // run once and quit
+		autoWatch: false, // no need to watch files
+		port: testConfig.postBuild.port,
+		runnerPort: testConfig.postBuild.port + 50,
+		browsers: testConfig.postBuild.browsers,
+		exclude: ['test/cfg/unit/env/dev-env.js'],
+		preprocessors: {},
+		reporters: ['teamcity']
+	}
+},
+
+karma-unit.conf.js
+config.set({
+	// base path, that will be used to resolve files and exclude
+	basePath: '../../../',
+
+	frameworks: [
+		'jasmine'
+	],
+
+	// list of files / patterns to load in the browser
+	files: [
+		'components/jquery/jquery.js',
+		'components/es5-shim/es5-shim.js',
+		'node_modules/requirejs/require.js',
+		'node_modules/karma-requirejs/lib/adapter.js',
+
+		// one of them will be excluded from the grunt config
+		'test/cfg/unit/env/dev-env.js',
+		'test/cfg/unit/env/dist-env.js',
+
+		// main require config
+		'test/unit/test-main.js',
+
+		{pattern: 'components/**/*.*', included: false, watched: false},
+		{pattern: 'dist/artifacts/bare/*.js', included: false},
+		{pattern: 'src/**/*.*', included: false},
+		{pattern: 'test/unit/**/*.js', included: false},
+		{pattern: 'test/unit/mockData/**/*.*', included: false},
+		{pattern: 'test/unit/mockModels/**/*.js', included: false},
+		{pattern: 'test/unit/mockModels/destinations.xml', included: false},
+		{pattern: 'test/cfg/unit/**/*.js', included: false},
+		{pattern: '.tmp/styles/generated.css', included: false}
+	]
+});
+test-main.js
+var tests = [];
+for (var file in window.__karma__.files) {
+	if ((/^\/base\/test\/unit\/.*Spec\.js$/).test(file)) {
+		tests.push(file);
+	}
+}
+
+requirejs.config({
+// Karma serves files from '/base'
+	baseUrl: '/base/',
+	paths: {}
+});
+
+require(['test/cfg/unit/test-config'], function (testConfig) {
+	'use strict';
+
+	requirejs.config(testConfig.extraConfig);
+
+	require(testConfig.initialRequire, function () {
+
+		require(tests, function () {
+			window.__karma__.start();
+		});
+	});
+})
+
+test-config.js
+define([], function () {
+
+	return {
+		extraConfig: {
+			paths: {
+				'uui-trade-blotter': moduleFile,
+				'angular': 'components/angular/angular',
+				'angular-mocks': 'components/angular-mocks/angular-mocks',
+				'global/feature-manifest': 'test/unit/mockModels/global-feature-manifest-mock',
+				'destinations': 'test/unit/mockModels/destinations.xml'
+			},
+
+			shim: {
+				'angular': {
+					deps: ['jquery'],
+					exports: 'angular'
+				}				
+			}
+		},
+
+		initialRequire: [
+			'make-class/make-class',
+			'uui-trade-blotter',
+			'pf-js-client/pf-js-client',
+			'angular-mocks',
+			'uui-core-utils',
+			'unit-test-utils'
+		]
+	};
+});
+
+-----------------------end to end test
+http://angular.github.io/protractor/#/
+http://angular.github.io/protractor/#/tutorial
+package.json
+"protractor": "0.21.0",
+"grunt-protractor-runner": "0.2.4",
+gruntfile.js
+protractor: {
+	options: {
+		keepAlive: false
+	},
+	e2e: {
+		configFile: 'test/e2e/.protractorConfig.js'
+	}
+},
+protractorConfig.js
+https://github.com/angular/protractor/blob/master/docs/referenceConf.js
+
