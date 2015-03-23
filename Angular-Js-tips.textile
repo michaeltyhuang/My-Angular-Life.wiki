@@ -1,0 +1,536 @@
+---------------Init table controller
+function initBlotterOptions(scope) {
+	var blotter = {
+		gridFilters: {
+			globalFilters: [],
+			customizedFilters: []
+		}
+	};
+	var blotters = [blotter];
+	var blottersOptions = {'blotters': blotters};
+	scope.blottersOptions = blottersOptions;
+}
+
+function initTestModule(mockModule) {
+	//create a mock module with no dependence ,and register filter ,service on it. Then run/bootstrap the module for Spec.
+	mockModule = angular.module('test-module', []);
+	mockModule.filter('numberFormatFilter', numberFormatFilter);
+	module('test-module');
+}
+
+beforeEach(function () {
+	initTestModule(testModule);
+	inject(function ($rootScope, $timeout, $interval) {
+		scope = $rootScope.$new();
+		initBlotterOptions(scope);
+		timeout = $timeout;
+		tradeBlotterMessageBus = new TradeBlotterMessageBus();
+		gridDtoConverter = new GridDtoConverter();
+		digestHelper = new DigestHelper(timeout);
+		extraColumnsHelper = new ExtraColumnsHelper();
+		mockPreferenceService = new PromiseMock(['getPreference', 'setPreference']);
+		colPreferenceService = new ColumnPreferenceService(mockPreferenceService, $interval);
+		mockEvolveBlotterApiProvider = jasmine.createSpyObj('mockEvolveBlotterApiProvider', ['getApiInstance']);
+		mockMessageBoxModel = jasmine.createSpyObj('mockMessageBoxModel', ['sendMessage', 'closeAndDisplayNextMessage']);
+		todayTradeFilterService = jasmine.createSpyObj('todayTradeFilterService', ['setFilters']);
+		todayMetaService = {};
+
+		controller = new Controller(scope, timeout, tradeBlotterMessageBus, gridDtoConverter, digestHelper, extraColumnsHelper,
+			new Timer(), colPreferenceService, todayMetaService, todayTradeFilterService, mockEvolveBlotterApiProvider, mockMessageBoxModel);
+
+		spyOn(controller.serverLogger, 'event').and.callThrough();
+	});
+});
+
+-------------------------End for test
+
+----------------------------------angular js dynamic templates
+http://onehungrymind.com/angularjs-dynamic-templates/
+
+--------------message box 
+directive:
+define([
+	'text!uui-trade-blotter/directives/today/templates/message-box-directive.html'
+], function (messageBoxDirectiveTemplate) {
+	'use strict';
+	return function () {
+		return {
+			template: messageBoxDirectiveTemplate,
+			scope: {
+				action: '='
+			},
+			restrict: 'E',
+			controller: 'messageBoxController'
+		};
+	};
+});
+html:
+<div class="modal message--box" ng-show="isOpen">
+	<div class="message">
+		<i ng-class="message.layout.icon"></i>
+		<span class="loading" ng-show="message.layout.loading"></span>
+		<span class="msg-title" ng-class="message.layout.title">{{message.title}}</span>
+		<span class="msg-content" ng-class="message.layout.content">{{message.content}}</span>
+		<button ng-repeat="btn in buttons" ng-class="message.layout.button" ng-click="doAction(btn.callback)">
+			{{btn.name}}
+		</button>
+	</div>
+</div>
+controller:
+define([
+	'make-class/make-class'	
+], function (makeClass) {
+	'use strict';
+
+	var MessageBoxController = makeClass({
+
+		constructor: function MessageBoxController($scope, model) {
+			this.$scope = $scope;
+			this.model = model;
+			this.model.setView(this);
+
+			if (!this.$scope.action) {
+				this.model.messageStacks[this.model.priority.ACTION_CONFIRM].setCapacity(1);
+			}
+
+			this.$scope.isOpen = false;
+			this.$scope.doAction = this.doAction.bind(this);
+
+		},
+
+		doAction: function (action) {
+			var deferred = this.model.activeMessage.deferred;
+			if (deferred) {
+				if (action === 'confirm') {
+					this.model._createProgressMessage();
+					deferred.resolve();
+				} else {
+					deferred.reject();
+				}
+			}
+			this.model._remove(this.model.activeMessage);
+			this.model._closeMessageBox();
+			this.model._displayNextMessage();
+		},
+
+		_digestHelper: function () {
+			if (!this.$scope.$$phase && !this.$scope.$root.$$phase) {
+				this.$scope.$digest();
+			}
+		}
+
+	});
+	return MessageBoxController;
+});
+model:
+define([
+	'make-class/make-class',
+	'q'
+], function (makeClass, q) {
+	'use strict';
+
+	var MessageStack = makeClass({
+		constructor: function MessageStack(capacity) {
+			this.capacity = capacity;
+			this.stack = [];
+			this.length = this.stack.length;
+		},
+
+		top: function () {
+			if (this.stack.length >= 0) {
+				return this.stack[this.stack.length - 1];
+			} else {
+				return null;
+			}
+		},
+
+		pop: function () {
+			var message = this.stack.pop();
+			this.length = this.stack.length;
+			return message;
+		},
+
+		push: function (message) {
+			if (this.capacity && this.stack.length >= this.capacity) {
+				this.stack.shift();
+			}
+			this.length = this.stack.push(message);
+			return this.length;
+		},
+
+		indexOf: function (message) {
+			return this.stack.indexOf(message);
+		},
+
+		splice: function (start, count) {
+			var spliceArray = this.stack.splice(start, count);
+			this.length = this.stack.length;
+			return spliceArray;
+		},
+
+		setCapacity: function (capacity) {
+			this.capacity = capacity;
+			if (this.stack.length > this.capacity) {
+				this.stack.splice(0, this.stack.length - this.capacity);
+				this.length = this.stack.length;
+			}
+		}
+	});
+
+	return makeClass({
+
+		priority: {
+			ACTION_CONFIRM: 4,
+			INFO_CONFIRM: 3,
+			PROGRESS: 2,
+			INFO: 1
+		},
+
+		messageType: {
+			ACTION_CONFIRM: 'ACTION_CONFIRM',
+			INFO_CONFIRM: 'INFO_CONFIRM',
+			PROGRESS: 'PROGRESS',
+			INFO: 'INFO'
+		},
+
+		layout: {
+			ACTION_CONFIRM: {
+				icon: 'icon-help fg-dark-jade',
+				title: 'fg-pewter',
+				content: 'fg-dark-jade',
+				button: 'btn btn--primary',
+				loading: false
+			},
+			INFO_CONFIRM: {
+				icon: 'icon-circle-info fg-pewter',
+				title: 'fg-pewter',
+				content: 'fg-pewter',
+				button: 'btn btn--secondary',
+				loading: false
+			},
+			INFO: {
+				icon: 'icon-circle-info fg-pewter',
+				title: 'fg-pewter',
+				content: 'fg-pewter',
+				button: 'btn btn--tertiary',
+				loading: false
+			},
+			PROGRESS: {
+				icon: '',
+				title: 'fg-pewter',
+				content: 'fg-pewter',
+				button: 'btn btn--primary',
+				loading: true
+			}
+		},
+
+		constructor: function MessageBoxModel() {
+			this.millisecond = 7000;
+			this.activeMessage = null;
+			this.view = null;
+
+			var self = this;
+			var priorityNames = Object.keys(this.priority);   //["ACTION_CONFIRM", "INFO_CONFIRM", "PROGRESS", "INFO"]
+			var priorities = priorityNames.map(function (name) {
+				return self.priority[name];                  //[4,3,2,1]
+			});
+
+			// Establish stacks for kinds of messages which have a priority
+			this.messageStacks = {};
+
+			priorities.forEach(function (priority) {
+				self.messageStacks[priority] = new MessageStack();
+			});
+		},
+
+		sendMessage: function (message) {
+			this._addMessage({message: message});
+			this._displayNextMessage();
+		},
+
+		sendPromiseMessage: function (message) {
+			var deferred = q.defer();
+			this._addMessage({message: message, deferred: deferred});
+			this._displayNextMessage();
+			return deferred.promise;
+		},
+
+		closeActiveMessage: function () {
+			if (this.activeMessage) {
+				this._remove(this.activeMessage);
+				this._closeMessageBox();
+			}
+			this.view._digestHelper();
+		},
+
+		closeAndDisplayNextMessage: function () {
+			if (this.activeMessage) {
+				this._remove(this.activeMessage);
+				this._closeMessageBox();
+			}
+			this._displayNextMessage();
+			this.view._digestHelper();
+		},
+
+		setView: function (view) {
+			this.view = view;
+		},
+
+		_addMessage: function (messageObj) {
+			var message = messageObj.message;
+			var priority = this.priority[message.type];
+			var layout = this.layout[message.type];
+			message.priority = priority;
+			message.layout = layout;
+			this.messageStacks[priority].push(messageObj);
+		},
+
+		_getNextMessage: function () {
+			var messageObject;
+			var highestPriority = this.priority.ACTION_CONFIRM;
+			var lowestPriority = this.priority.INFO;
+			for (var priority = highestPriority; priority >= lowestPriority; priority--) {
+				if (this.messageStacks[priority]) {
+					messageObject = this.messageStacks[priority].top();
+					if (messageObject) {
+						return messageObject;
+					}
+				}
+			}
+			return null;
+		},
+
+		_remove: function (messageObj) {
+			var stack = this.messageStacks[messageObj.message.priority];
+			var index = stack.indexOf(messageObj);
+			if (index >= 0) {
+				stack.splice(index, 1);
+			}
+		},
+
+		_displayNextMessage: function () {
+			var messageObj = this._getNextMessage();
+			if (messageObj) {
+				this._displayMessage(messageObj);
+				if (messageObj.message.priority === this.priority.INFO) {
+					// If the priority of message is Priority.INFO, immediately remove it
+					this._remove(messageObj);
+					// And automatically hide it if it always displays after timeout millisecond
+					this._autoCloseMessageBox(messageObj);
+				}
+			}
+		},
+
+		_autoCloseMessageBox: function (messageObj) {
+			var self = this;
+			setTimeout(function () {
+				if (self.activeMessage === messageObj) {
+					self._closeMessageBox();
+				}
+				self.view._digestHelper();
+			}, this.millisecond);
+		},
+
+		_displayMessage: function (messageObj) {
+			if (this.view) {
+				this.view.$scope.message = messageObj.message;
+				this.view.$scope.buttons = this._createButtons(messageObj.message);
+			}
+			this._openMessageBox(messageObj);
+		},
+
+		_createButtons: function (message) {
+			var messageType = this.messageType;
+			if (message.hideButton) {
+				return [];
+			}
+
+			switch (message.type) {
+			case messageType.ACTION_CONFIRM:
+				return [
+					{name: 'Confirm', callback: 'confirm'},
+					{name: 'Cancel', callback: 'cancel'}
+				];
+			case messageType.INFO_CONFIRM:
+				return [
+					{name: 'Ok', callback: 'confirm'}
+				];
+			case messageType.INFO:
+				return [
+					{name: 'Ok', callback: 'confirm'}
+				];
+			case messageType.PROGRESS:
+				return [
+					{name: 'Ok', callback: 'confirm'}
+				];
+			default:
+				return [];
+			}
+		},
+
+		_openMessageBox: function (messageObj) {
+			this.activeMessage = messageObj;
+			this.view.$scope.isOpen = true;
+			this.view._digestHelper();
+		},
+
+		_closeMessageBox: function () {
+			this.activeMessage = null;
+			this.view.$scope.isOpen = false;
+			this.view.$scope.message = undefined;
+		},
+
+		_createProgressMessage: function () {
+			var message = this.activeMessage.message;
+			var progressMessage = {
+				message: {
+					content: message.progress,
+					layout: this.layout.PROGRESS,
+					priority: this.priority.PROGRESS,
+					type: this.messageType.PROGRESS
+				}
+			};
+			this.messageStacks[this.priority.PROGRESS].push(progressMessage);
+		}
+	});
+});
+
+---------------defineProperty
+var obj = {};
+
+Object.defineProperty(obj, 'key', {
+  enumerable: false, // for loop
+  configurable: false, // delete or not
+  writable: true, // change the value
+  value: 'mic'
+});
+
+--------index.html
+<script data-main="rig-main" src="http://require.js"></script>
+--------rig-main.js
+var configName = window.location.href.split('config=')[1] || 'config';
+if (configName.indexOf('#') > -1) {
+	configName = configName.substring(0, configName.indexOf('#'));   //?config=config-user-list#/userDetail/?userID=1000
+}
+
+if (configName.indexOf('&') > -1) {
+	configName = configName.substring(0, configName.indexOf('&'));  //?config=mock&ir=10&si=4000&sc=5
+}
+
+require.config({
+	baseUrl: '../..',
+	paths: {
+		config: 'rig-config/' + configName, // replace the file name with a url parameter
+		'rig-bootstrap': 'components/rig/rig-bootstrap'
+	}
+});
+
+require(['config'], function (rigConfig) {
+	'use strict';
+
+	// add the extra bits of config to the rig
+	require.config(rigConfig.extraConfig);
+
+	require(['rig-bootstrap'], function () {
+		// nothing to do here
+	});
+});
+
+---------------config.js
+define(['rig-config/env/env'], function (env) {
+	'use strict';
+	window.uui = window.uui || {};
+	window.uui.pfJSClientSettings = env.pfJSClientSettings;
+
+	return {
+		extraConfig: {
+			paths: {
+				'uui-trade-michael': env.mainFile,
+				'jquery': 'components/jquery/jquery',
+			},
+
+			shim: {
+				'angular': {
+					deps: ['jquery'],
+					exports: 'angular'
+				}
+			}
+		},
+
+		initialRequire: [],
+
+		projectName: 'Michael',
+
+		template: '<div Michael></div>',
+
+		cssFiles: env.cssFiles,
+
+		jsFiles: env.jsFiles
+	};
+});
+--------------------env.js
+define(function () {
+	'use strict';
+	return {
+		mainFile: 'src/uui-trade-michael',
+		cssFiles: [],
+		jsFiles: []
+	}
+});
+----------------rig-bootstrap.js
+require(['config'], function (rigConfig) {
+	'use strict';
+	require(['angular'], function (angular) {
+
+		require(rigConfig.initialRequire, function () {
+
+			// add the template/templateUrl to the DOM
+			if (rigConfig.templateUrl) {
+				require([rigConfig.templateUrl], function (templateUrl) {
+					angular.element('body').append(templateUrl);
+				});
+			}
+			else {
+				angular.element('body').append(rigConfig.template);
+			}
+
+			angular.forEach(rigConfig.cssFiles, function (item) {
+				angular.element('head').append('<link href="../../' + item + '" rel="stylesheet">');
+			});
+
+			angular.forEach(rigConfig.jsFiles, function (item) {
+				angular.element('head').append('<script src="../../' + item + '"></script>');
+			});
+
+			var angularBootstraped = function (mainModule) {
+				var html = document.getElementsByTagName('html')[0];
+				html.setAttribute('ng-app', mainModule);
+			};
+
+			var bootStrapAngular = function(){
+				require([rigConfig.projectName], function (app) {
+
+					angular.element(document).ready(function () {
+						angular.bootstrap(angular.element.find('html'), [app.module.name]);
+
+						angularBootstraped(app.module.name);
+					});
+				});
+			};
+			bootStrapAngular();
+
+		});
+
+	});
+});
+---------------module.js
+define(function (require) {
+	'use strict';
+	require('evolve-blotter');
+	return require('angular').module('uui-trade-blotter', ['evolveBlotter'])
+		.constant('evolveBlotterNames', ['TradeToday'])
+		.filter('mathAbsFilter', require('uui-trade-blotter/filters/math-abs-filter'))
+		.service('gridDtoConverter', require('uui-trade-blotter/models/dto/grid-dto-converter'))
+		.controller('blotterFilterPanelFooterController', ['$scope','$timeout','todayTradeFilterService','filterPanelService', require('uui-trade-blotter/controllers/blotter-filter-panel-footer-controller')])
+		.directive('tradeBlotterDirective', ['$timeout', 'statePreferenceService', 'evolveBlotterApiProvider', require('uui-trade-blotter/directives/blotter-directive')])
+});
