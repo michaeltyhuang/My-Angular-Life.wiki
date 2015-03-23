@@ -427,3 +427,49 @@ define([
 blotterApiInstanceMock = jasmine.createSpyObj('blotterApiInstance', ['exportGrid']);
 Tips:
 And I can improve it , you know that. To avoid api change , for example api name.
+
+---------------Init table controller
+function initBlotterOptions(scope) {
+	var blotter = {
+		gridFilters: {
+			globalFilters: [],
+			customizedFilters: []
+		}
+	};
+	var blotters = [blotter];
+	var blottersOptions = {'blotters': blotters};
+	scope.blottersOptions = blottersOptions;
+}
+
+function initTestModule(mockModule) {
+	//create a mock module with no dependence ,and register filter ,service on it. Then run/bootstrap the module for Spec.
+	mockModule = angular.module('test-module', []);
+	mockModule.filter('numberFormatFilter', numberFormatFilter);
+	module('test-module');
+}
+
+beforeEach(function () {
+	initTestModule(testModule);
+	inject(function ($rootScope, $timeout, $interval) {
+		scope = $rootScope.$new();
+		initBlotterOptions(scope);
+		timeout = $timeout;
+		tradeBlotterMessageBus = new TradeBlotterMessageBus();
+		gridDtoConverter = new GridDtoConverter();
+		digestHelper = new DigestHelper(timeout);
+		extraColumnsHelper = new ExtraColumnsHelper();
+		mockPreferenceService = new PromiseMock(['getPreference', 'setPreference']);
+		colPreferenceService = new ColumnPreferenceService(mockPreferenceService, $interval);
+		mockEvolveBlotterApiProvider = jasmine.createSpyObj('mockEvolveBlotterApiProvider', ['getApiInstance']);
+		mockMessageBoxModel = jasmine.createSpyObj('mockMessageBoxModel', ['sendMessage', 'closeAndDisplayNextMessage']);
+		todayTradeFilterService = jasmine.createSpyObj('todayTradeFilterService', ['setFilters']);
+		todayMetaService = {};
+
+		controller = new Controller(scope, timeout, tradeBlotterMessageBus, gridDtoConverter, digestHelper, extraColumnsHelper,
+			new Timer(), colPreferenceService, todayMetaService, todayTradeFilterService, mockEvolveBlotterApiProvider, mockMessageBoxModel);
+
+		spyOn(controller.serverLogger, 'event').and.callThrough();
+	});
+});
+
+-------------------------End for test
