@@ -133,6 +133,16 @@ config.set({
 		{pattern: '.tmp/styles/generated.css', included: false}
 	]
 });
+
+dev-env.js
+var moduleFile = 'src/uui-trade-blotter';
+var isPostBuild = false;
+
+dist-env.js
+var moduleFile = 'dist/artifacts/bare/uui-trade-blotter.min';
+var isPostBuild = true;
+
+
 test-main.js
 var tests = [];
 for (var file in window.__karma__.files) {
@@ -210,3 +220,210 @@ protractor: {
 protractorConfig.js
 https://github.com/angular/protractor/blob/master/docs/referenceConf.js
 
+----------------------------Squire
+Squire.js is a dependency injector for Require.js users to make mocking dependencies easy!
+https://github.com/iammerrick/Squire.js/
+In unit-test-utils repo
+
+/* global isPostBuild */
+define('unit-test-utils/mockerFactory',['unit-test-utils/Squire'], function (Squire) {
+	
+	return {
+		getMocker: function (moduleFileName) {
+			return {
+				/**
+				 * Retrieves the RequireJS module with the given name but replaces any dependencies you define in mocks.
+				 * @param {String} moduleName The RequireJS module name.
+				 * @param {Object} mocks A key/value map of dependencies to mock objects.
+				 * @param {Function} callback The function to run your test in with the require module with the mocks injected. Value is null if construction failed.
+				 */
+				getMockedModule: function (moduleName, mocks, callback){
+					var injector = new Squire(), // creates a new context
+						deps = [];
+					/*jshint expr: true */
+					isPostBuild && deps.push(moduleFileName);
+					/*jshint expr: false */
+
+					injector.mock(mocks).require(deps, function(){ // load all the definitions in the minified file
+						// load the module within the minified file
+						injector.require([moduleName], callback);
+					});
+				}
+			};
+		}
+	};
+});
+
+--------------------------Squire example:
+
+beforeEach(function (done) {
+	var mocks = {
+		'pf-js-client': Squire.Helpers.returns(pfJsClientMock),
+		'i18n!evolve-shell-module/nls/evolve-shell-module-bundle': Squire.Helpers.returns({}),
+		'make-class/make-class': Squire.Helpers.returns(makeClass),
+		'event-bus': Squire.Helpers.returns(eventBusMock),
+		'global/feature-manifest': Squire.Helpers.returns(featureManifestMock)
+	};
+	mocker.getMockedModule('evolve-shell-module/services/connection-error-watcher',
+		mocks,
+		function (MockedConnectionErrorWatcher) {
+			service = new MockedConnectionErrorWatcher(1);
+			done();
+		}
+	);
+});
+
+-------------------------promise mock
+/**
+ * var mockService = new PromiseMock(['methodA','methodB']);
+ *
+ * mockService.resolve('methodA',result).then(function(result){
+ *     console.log(result);
+ * })
+ */
+
+define([
+	'make-class/make-class',
+	'q',
+	'lodash'
+], function (makeClass, q, _) {
+	'use strict';
+
+	var PromiseMock = makeClass({
+
+		constructor: function (methods) {
+			this.defers = {};
+			this.addMethods(methods);
+		},
+
+		addMethods: function (methods) {
+			var self = this;
+			_.forEach(methods, function (method) {
+				self[method] = function () {
+					var deferred = q.defer();
+					self.defers[method] = deferred;
+					return deferred.promise;
+				};
+			});
+		},
+
+		resolve: function (method, result) {
+			var deferred = this.defers[method];
+			if (deferred) {
+				deferred.resolve(result);
+				return q.allSettled(deferred.promise);
+			} else {
+				throw new Error('Promise for ' + method + ' does not exist');
+			}
+		},
+
+		reject: function (method, result) {
+			var deferred = this.defers[method];
+			if (deferred) {
+				deferred.reject(result);
+				return q.allSettled(deferred.promise);
+			} else {
+				throw new Error('Promise for ' + method + ' does not exist');
+			}
+		}
+
+	});
+
+	return PromiseMock;
+
+});
+
+-----multiple calls of promise mock.
+define([
+	'make-class/make-class',
+	'q',
+	'lodash'
+], function (makeClass, q, _) {
+	'use strict';
+
+	var resolve = function (deferred) {
+		return function (result) {
+			deferred.resolve(result);
+			return q.all(deferred.promise);
+		};
+	};
+
+	var reject = function (deferred) {
+		return function (result) {
+			deferred.reject(result);
+			return q.all(deferred.promise);
+		};
+	};
+
+	var PromiseMock = makeClass({
+
+		constructor: function (methods) {
+			this.defers = {};
+			this.addMethods(methods);
+		},
+
+		addMethods: function (methods) {
+
+			var self = this;
+			_.forEach(methods, function (method) {
+				self[method] = function () {
+					var deferred = q.defer();
+					self.defers[method] = deferred;
+
+					/**
+					 *   it's for support multiple call for the same method, eg
+					 *
+					 *    var promiseMock = new PromiseMock(['sendRequest']);
+					 *    var promise_1 = promiseMock.sendRequest();
+					 *    var promise_2 = promiseMock.sendRequest();
+					 *
+					 *   then we can control explicitly for which call success or fail by
+					 *
+					 *    promiseMock.sendRequest.$calls[0].resolve('success');
+					 *    promiseMock.sendRequest.$calls[1].reject('fail');
+					 *
+					 */
+
+					if (!self[method].$calls) {
+						self[method].$calls = [];
+					}
+
+					self[method].$calls.push({
+						resolve: resolve(deferred),
+						reject: reject(deferred)
+					});
+
+					return deferred.promise;
+				};
+			});
+		},
+
+		resolve: function (method, result) {
+			var deferred = this.defers[method];
+			if (deferred) {
+				deferred.resolve(result);
+				return q.all(deferred.promise);
+			} else {
+				throw new Error('Promise for ' + method + ' does not exist');
+			}
+		},
+
+		reject: function (method, result) {
+			var deferred = this.defers[method];
+			if (deferred) {
+				deferred.reject(result);
+				return q.all(deferred.promise);
+			} else {
+				throw new Error('Promise for ' + method + ' does not exist');
+			}
+		}
+
+	});
+
+	return PromiseMock;
+
+});
+--------create spy Object
+blotterApiInstanceMock = jasmine.createSpyObj('blotterApiInstance', ['exportGrid']);
+Tips:
+And I can improve it , you know that. To avoid api change , for example api name.
