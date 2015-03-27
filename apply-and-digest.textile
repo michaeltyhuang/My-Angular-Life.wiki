@@ -1,0 +1,29 @@
+1.ng-click wraps callback function will be call with scope.$apply()  --> rootScope.$digest  --> all child scope
+2.scope.$apply(fn)  --> fn wrap with try-catch --> $exceptionHandler
+3.scope.$digest --> current scope --> all child scope
+4.scope.$apply --> rootScope.$digest --> start $digest cycle --> fire all watchs --> if current model change -->invoke their listeners
+	(if listeners change model again, digest loop will go again , so at least go twice to ensure , at most 10 times)
+5.if inside Angular execution context  ie. $apply (function(){/* inside is Angular js EC*/}) , do not need to apply or digest,
+  if outside Angular EC ie(setTimeout or trigger Dom event to change model) , have to apply or digest manually (our controller is not Angularjs EC,right ?)
+6.if isolated scope , is good for digest, I think.
+  (ng-view or ng-include) , so that things get destoryed when not in use , to fix the scope.$apply will affect so many scope.
+
+
+
+
+$scope.getMessage = function() {
+    setTimeout(function() {
+      $scope.$apply(function() {
+        //wrapped this within $apply
+        $scope.message = 'Fetched after 3 seconds'; 
+        console.log('message:' + $scope.message);
+    });
+}, 2000);
+
+$scope.getMessage = function() {
+  setTimeout(function() {
+    $scope.message = 'Fetched after two seconds';
+    console.log('message:' + $scope.message);
+    $scope.$apply(); //this triggers a $digest
+  }, 2000);
+};
