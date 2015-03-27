@@ -1,0 +1,745 @@
+----------------new new new   learn grunt
+
+
+-------------------ng-annotate (get rig of ngmin)
+https://github.com/olov/ng-annotate
+From :
+angular.module("MyMod").controller("MyCtrl", function($scope, $timeout) {
+});
+To :
+angular.module("MyMod").controller("MyCtrl", ["$scope", "$timeout", function($scope, $timeout) {
+}]);
+
+------------------------package.json
+{
+	"name": "uui-trade-blotter",
+	"version": "2.0.38",
+	"private": true,
+	"dependencies": {},
+	"devDependencies": {
+		"grunt": "0.4.4",
+		"grunt-cli": "0.1.13",
+		"grunt-contrib-copy": "0.4.1",
+		"grunt-contrib-concat": "0.3.0",
+		"grunt-contrib-uglify": "0.2.4",
+		"grunt-contrib-jshint": "0.6.4",
+		"grunt-contrib-cssmin": "0.6.1",
+		"grunt-contrib-connect": "0.6.0",
+		"grunt-contrib-clean": "0.5.0",
+		"grunt-contrib-watch": "0.5.3",
+		"phantomjs": "1.9.2-2",
+		"grunt-karma": "0.8.3",
+		"karma": "0.12.16",
+		"karma-jasmine": "0.2.2",
+		"karma-requirejs": "0.2.0",
+		"karma-js-coverage": "0.4.0",
+		"karma-teamcity-reporter": "0.1.2",
+		"karma-chrome-launcher": "0.1.2",
+		"karma-firefox-launcher": "0.1.3",
+		"karma-phantomjs-launcher": "0.1.1",
+		"karma-ie-launcher": "0.1.1",
+		"connect-livereload": "0.3.1",
+		"grunt-open": "0.2.1",
+		"grunt-ngmin": "0.0.3",
+		"grunt-contrib-requirejs": "0.4.1",
+		"grunt-contrib-less": "0.7.0",
+		"matchdep": "0.1.2",
+		"protractor": "0.21.0",
+		"grunt-protractor-runner": "0.2.4",
+		"jasmine-reporters": "0.4.0",
+		"protractor-html-screenshot-reporter": "0.0.5",
+		"grunt-manifestree": "http://html-module-packager:nexus@efx-nexus.systems.uk.hsbc:8081/nexus/service/local/artifact/maven/redirect?r=releases&g=com.hsbc.efx.uui.html.npm&a=grunt-manifestree&v=0.4.6&e=tar.gz",
+		"grunt-manifest-maker": "http://html-module-packager:nexus@efx-nexus.systems.uk.hsbc:8081/nexus/service/local/artifact/maven/redirect?r=releases&g=com.hsbc.efx.uui.html.npm&a=grunt-manifest-maker&v=1.2.1&e=tar.gz",
+		"grunt-release-module": "http://html-module-packager:nexus@efx-nexus.systems.uk.hsbc:8081/nexus/service/local/artifact/maven/redirect?r=releases&g=com.hsbc.efx.uui.html.npm&a=grunt-release-module&v=1.7.11&e=tar.gz",
+		"e2e-test-utils": "http://html-module-packager:nexus@efx-nexus.systems.uk.hsbc:8081/nexus/service/local/artifact/maven/redirect?r=releases&g=com.hsbc.efx.uui.html.npm&a=e2e-test-utils&v=0.0.4&e=tar.gz",
+		"grunt-provisionator-runner": "http://html-module-packager:nexus@efx-nexus.systems.uk.hsbc:8081/nexus/service/local/artifact/maven/redirect?r=releases&g=com.hsbc.efx.uui.html.npm&a=grunt-provisionator-runner&v=0.2.2&e=tar.gz",
+		"grunt-md2html": "0.1.4",
+		"grunt-plato": "0.2.1",
+		"mkdirp": "~0.3.5",
+		"q": "~1.0.1",
+		"cucumber": "~0.4.1",
+		"chai-as-promised": "4.1.1",
+		"chai": "~1.9.1"
+	},
+	"engines": {
+		"node": ">=0.8.0"
+	}
+}
+
+-------------------bower.json
+{
+	"name": "uui-trade-blotter",
+	"version": "2.0.38",
+	"dependencies": {
+		"make-class": "1.2.0",
+		"uui-core-utils": "0.0.8",
+		"evolve-blotter": "1.5.2",
+		"uui-core-components": "0.3.23",
+		"pf-js-client": "3.2.0",
+		"angular-bindonce": "0.3.1",
+		"q": "0.9.7",
+		"lodash": "2.4.1",
+		"uui-dto-proto-trade-blotter-javascript": "0.0.8",
+		"uui-dto-proto-preferences-javascript": "0.0.15",
+		"uui-dto-proto-bootstrap-javascript": "2.0.12",
+		"evolve-services": "0.1.41",
+		"evolve-components": "0.1.66"
+	},
+	"devDependencies": {
+		"angular": "1.2.14",
+		"requirejs": "2.1.8",
+		"angular-mocks": "1.2.14",
+		"json3": "3.2.4",
+		"es5-shim": "2.1.0",
+		"jquery": "1.10.2",
+		"jquery-ui": "1.10.4",
+		"text": "2.0.6",
+		"rig": "0.1.14",
+		"selenium-package": "1.5.0",
+		"unit-test-utils": "0.0.2",
+		"uui-core-styles": "0.1.213",
+		"require-css": "0.0.4"
+	},
+	"thirdParty": {
+		"moment": {
+			"type": "file",
+			"main": "moment.js"
+		},
+		"q": {
+			"type": "file",
+			"main": "q.js"
+		},
+		"lodash": {
+			"type": "file",
+			"main": "lodash.js"
+		},
+		"angular-bindonce": {
+			"type": "file",
+			"main": "bindonce.min.js"
+		}
+	},
+	"resolutions": {
+		"uui-core-components": "0.3.23",
+		"uui-core-utils": "0.0.9",
+		"requirejs": "2.1.11",
+		"angular": "1.2.14"
+	},
+	"bowerRepository": "ssh://git@stash.it.hk.hibm.hsbc:7999/BOWER/uui-trade-blotter.git"
+}
+
+----------------------gruntfile.js
+
+/*global module */
+/* jshint es3: false*/
+/* jshint camelcase:false */
+module.exports = function (grunt) {
+	'use strict';
+
+	/*
+	 * CONFIGURATION
+	 */
+
+	// Configure the ports used in test and build. Try to give different projects different ports to
+	// minimise the chance of port clashes.
+	var testConfig = {
+		// Defines: Web server ports for Karma. An extra port is created by added 50 to these ports.
+		// and browsers to run on. Available browsers:
+		// - Chrome, ChromeCanary, Firefox, Opera, Safari (only Mac), PhantomJS, IE (only Windows)
+		test: {
+			port: 23000,
+			browsers: ['Chrome']
+		},
+		build: {
+			port: 23100,
+			browsers: ['Chrome', 'Firefox']
+		},
+		postBuild: {
+			port: 23200,
+			browsers: ['Chrome', 'Firefox']
+		}
+	};
+
+	// Configure the ports used to host the web servers
+	var serverConfig = {
+		web: {
+			port: 23500,
+			hostname: 'localhost'
+		},
+		webExternal: {
+			port: 23501,
+			hostname: 'localhost'
+		},
+		provisionator: {
+			port: 23710,
+			hostname: 'localhost'
+		}
+	};
+
+	// live reload helpers
+	var mountFolder = function (connect, dir) {
+		return connect.static(require('path').resolve(dir));
+	};
+
+	var bowerConfig = require('./bower.json');
+	var moduleConfig = {
+		name: bowerConfig.name,
+		root: '.',
+		dist: 'dist',
+		buildDist: 'dist/artifacts',
+		coverageDist: 'dist/coverage',
+		bareDist: 'dist/artifacts/bare'
+	};
+
+	/*
+	 * REQUIREJS VARIABLES
+	 */
+
+	// get the list of external dependencies from bower json, but not caring about requirejs
+	delete bowerConfig.dependencies.requirejs;
+	var allDeps = Object.keys(bowerConfig.dependencies).concat(['global/logger', 'global/user-permissions', 'global/user-preferences', 'global/user', 'global/feature-manifest']);
+	var devDeps = Object.keys(bowerConfig.devDependencies);
+	var plugins = ['text'];
+
+	var mockPathsForDeps = {};
+	var excludeDeps = allDeps.concat(devDeps);
+
+	allDeps.map(function (item) {
+		mockPathsForDeps[item] = 'empty:';
+	});
+	devDeps.map(function (item) {
+		mockPathsForDeps[item] = 'empty:';
+	});
+	plugins.map(function (item) {
+		mockPathsForDeps[item] = '../components/' + item + '/' + item;
+	});
+
+	/*
+	 * TASKS DECLARATIONS
+	 */
+
+	// load all grunt tasks
+	require('matchdep').filterDev('grunt-*').forEach(grunt.loadNpmTasks);
+	var createEnvironment = require('./environment.js');
+	var kaazingExportConfig = require('path').resolve('./target/kaazingExportConfig.js');
+
+	grunt.initConfig({
+		moduleConfig: moduleConfig,
+
+		// MAKE MANIFEST - generate the module manifest file based on the bower.json file
+		makeManifest: {
+			options: {
+				source: 'bower.json',
+				output: moduleConfig.buildDist + '/manifest.js'
+			}
+		},
+
+		// LESS - compile less files to css files
+		less: {
+			compile: {
+				files: {
+					'src/styles/uui-trade-blotter.css': ['src/styles/*.less']
+				}
+			}
+		},
+
+		// WATCH - monitor some files and executes some grunt tasks when one file changes
+		watch: {
+			less: { // when a less file change, recompile the styles
+				files: [
+					'src/styles/**/*.less'
+				],
+				tasks: ['less']
+			},
+			assets: { // when an asset is added or removed, copy them again
+				files: [
+					'src/assets/**/*.jpg',
+					'src/assets/**/*.png'
+				],
+				tasks: ['copy:assets']
+			},
+			livereload: { // when any source changes (including rig and components but not less files), reload the page
+				files: [
+					'src/**/*',
+					'!src/**/*.less',
+					'rig-config/**/*',
+					'.tmp/styles/**/*.css'
+				],
+				options: {
+					livereload: true
+				}
+			}
+		},
+
+		// CONNECT - webserver for e2e tests
+		connect: {
+			options: {
+				port: serverConfig.web.port,
+				// Change this to '0.0.0.0' to access the server from outside.
+				hostname: serverConfig.web.hostname
+			},
+			livereload: {
+				options: {
+					port: serverConfig.web.port,
+					middleware: function (connect) {
+						return [
+							require('connect-livereload')(),
+							mountFolder(connect, '.tmp'),
+							mountFolder(connect, moduleConfig.root)
+						];
+					}
+				}
+			},
+			livereloadExternal: {
+				options: {
+					port: serverConfig.webExternal.port,
+					middleware: function (connect) {
+						return [
+							require('connect-livereload')(),
+							mountFolder(connect, '.tmp'),
+							mountFolder(connect, moduleConfig.root)
+						];
+					}
+				}
+			},
+			e2e: {
+				options: {
+					middleware: function (connect) {
+						return [
+							mountFolder(connect, '.tmp'),
+							mountFolder(connect, moduleConfig.root)
+						];
+					},
+					port: serverConfig.provisionator.port,
+					hostname: serverConfig.provisionator.hostname
+				}
+			}
+		},
+
+		// OPEN - spawn a browser with the specified url
+		open: {
+			server: {
+				url: 'http://' + serverConfig.web.hostname + ':' + serverConfig.web.port + '/components/rig'
+			},
+			serverExternal: {
+				url: 'http://' + serverConfig.webExternal.hostname + ':' + serverConfig.webExternal.port + '/components/rig'
+			},
+			provisionator: {
+				url: 'http://' + serverConfig.provisionator.hostname + ':' + serverConfig.provisionator.port + '/components/rig'
+			},
+			mock: {
+				url: 'http://' + serverConfig.web.hostname + ':' + serverConfig.web.port + '/components/rig?config=mock'
+			}
+		},
+
+		// CLEAN - empty the dist folder
+		clean: {
+			dist: {
+				files: [
+					{
+						dot: true,
+						src: [
+							'.tmp',
+							moduleConfig.dist + '/**/*'
+						]
+					}
+				]
+			},
+			styles: '.tmp'
+		},
+
+		// JSHINT - ensures source files are compliant to .jshintrc config
+		jshint: {
+			options: {
+				jshintrc: '.jshintrc'
+			},
+			all: [
+				'Gruntfile.js',
+				'src/**/*.js',
+				'test/**/*.js',
+				'!test/unit/test-main.js',
+				'!test/cfg/**/*.js',
+				'!test/lib/**/*.js'
+			]
+		},
+
+		manifestree: {
+			options: {
+				cdn: 'http://hknfvd02.it.hk.hibm.hsbc:2300/modules/',
+				htmlOutput: 'dist/reports/manifestree.html',
+				jsonOutput: 'dist/reports/dependencies.json',
+				includeSelf: true,
+				config: ['bower.json'],
+				dependencies: {
+					'angular': '1.2.14',
+					'uui-container': '1.3.9',
+					'requirejs': '2.1.8'
+				}
+			}
+		},
+
+		// KARMA - test runner
+		karma: {
+			options: {
+				configFile: 'test/cfg/unit/karma-unit.conf.js'
+			},
+			// unit test - watching
+			test: {
+				configFile: 'test/cfg/unit/karma-unit.conf.js',
+				singleRun: false, // start and leave the test server running
+				autoWatch: true, // re-run tests whenever something changes
+				port: testConfig.test.port,
+				runnerPort: testConfig.test.port + 20,
+				browsers: testConfig.test.browsers,
+				exclude: ['test/cfg/unit/env/dist-env.js'],
+				preprocessors: {}, // must be empty so default html-transform doesn't kick in
+				reporters: ['progress']
+			},
+
+			// unit test - run once
+			build: {
+				configFile: 'test/cfg/unit/karma-unit.conf.js',
+				singleRun: true, // run once and quit
+				autoWatch: false, // no need to watch files
+				port: testConfig.build.port,
+				runnerPort: testConfig.build.port + 50,
+				browsers: testConfig.build.browsers,
+				exclude: ['test/cfg/unit/env/dist-env.js'],
+				preprocessors: {
+					'src/uui-trade-blotter/**/*.js': 'coverage'
+				},
+
+				coverageReporter: {
+					dir: moduleConfig.coverageDist,
+					reporters: [
+						{type: 'html', dir: moduleConfig.coverageDist},
+						{type: 'teamcity'},
+						{type: 'text-summary'}
+					]
+				},
+
+				reporters: ['teamcity', 'coverage'] // no progress as it messes with teamcity logs
+			},
+
+			// unit test - run once against the min version
+			postbuild: {
+				configFile: 'test/cfg/unit/karma-unit.conf.js',
+				singleRun: true, // run once and quit
+				autoWatch: false, // no need to watch files
+				port: testConfig.postBuild.port,
+				runnerPort: testConfig.postBuild.port + 50,
+				browsers: testConfig.postBuild.browsers,
+				exclude: ['test/cfg/unit/env/dev-env.js'],
+				preprocessors: {},
+				reporters: ['teamcity']
+			}
+
+		},
+
+		// CONCAT - assemble css files (can do js as well, but its done by requirejs in this build)
+		concat: {
+			dist: {
+				files: {
+					'<%= moduleConfig.buildDist %>/styles/<%= moduleConfig.name %>.css': [
+						'src/styles/**/*.css',
+						'src/styles/**/*.css'
+					]
+				}
+			}
+		},
+
+		// REQUIREJS - assemble js files and make sure defined requirejs modules are getting correct ids
+		requirejs: {
+			compile: {
+				options: {
+					optimize: 'none',
+					baseUrl: 'src',
+					include: moduleConfig.name,
+					out: moduleConfig.buildDist + '/' + moduleConfig.name + '.js',
+					exclude: excludeDeps,
+					paths: mockPathsForDeps
+				}
+			}
+		},
+
+		// CSSMIN - minify css file
+		cssmin: {
+			minify: {
+				files: {
+					'<%= moduleConfig.buildDist %>/styles/<%= moduleConfig.name %>.min.css': [
+						moduleConfig.buildDist + '/styles/' + moduleConfig.name + '.css'
+					]
+				}
+			}
+		},
+
+		// NGMIN - minify from an angular point of view the js file
+		ngmin: {
+			dist: {
+				files: [
+					{
+						expand: true,
+						cwd: moduleConfig.buildDist,
+						src: '*.js',
+						dest: moduleConfig.buildDist,
+						ext: '.min.js'
+					}
+				]
+			}
+		},
+
+		// UGLIFY - minify the js file
+		uglify: {
+			dist: {
+				options: {
+					sourceMap: function (path) {
+						return path + '.map';
+					},
+					sourceMappingURL: '<%= moduleConfig.name %>.min.js.map',
+					sourceMapPrefix: 2
+				},
+				files: {
+					'<%= moduleConfig.buildDist %>/<%= moduleConfig.name %>.min.js': [
+						moduleConfig.buildDist + '/' + moduleConfig.name + '.min.js'
+					]
+				}
+			}
+		},
+
+		// COPY - copy the other assets to the dist folder
+		copy: {
+			assets: {
+				files: [
+					{
+						expand: true,
+						dot: true,
+						dest: '.tmp',
+						cwd: 'src',
+						src: [
+							'assets/**/*.*'
+						]
+					}
+				]
+			},
+			dist: {
+				files: [
+					{
+						expand: true,
+						dot: true,
+						dest: moduleConfig.buildDist,
+						src: [
+							'bower.json',
+							'*.md'
+						]
+					},
+					{
+						expand: true,
+						dot: true,
+						dest: moduleConfig.buildDist,
+						cwd: 'src',
+						src: [
+							'assets/**/*.*'
+						]
+					},
+					{
+						// Copy protractor drivers to the artifacts folder so that they can be re-used by other modules
+						expand: true,
+						dot: true,
+						dest: moduleConfig.buildDist + '/protractor',
+						cwd: 'test/e2e/drivers',
+						src: [
+							'**/*.*'
+						]
+					}
+				]
+			},
+
+			bare: {
+				files: [
+					{
+						expand: true,
+						flatten: true,
+						src: [moduleConfig.buildDist + '/' + moduleConfig.name + '.min.js'],
+						dest: moduleConfig.bareDist + '/'
+					},
+					{
+						expand: true,
+						flatten: true,
+						src: [moduleConfig.buildDist + '/' + 'manifest.js'],
+						dest: moduleConfig.bareDist + '/'
+					},
+					{
+						expand: true,
+						flatten: true,
+						src: [moduleConfig.buildDist + '/styles/' + moduleConfig.name + '.min.css'],
+						dest: moduleConfig.bareDist + '/styles/'
+					},
+					{expand: true, dot: true, cwd: 'src', src: ['assets/**/*.*'], dest: moduleConfig.bareDist}
+				]
+			}
+		},
+
+		releaseModuleDependencies: {
+			options: {
+				includeSelfModule: true,
+				modulesOutput: 'dist/modules',
+				dependenciesFile: 'dist/reports/dependencies.json',
+				mavenGroupId: 'com.hsbc.efx.uui.html.modulesets',
+				mavenArtifactId: bowerConfig.name + '-modules',
+				mavenVersion: bowerConfig.version
+			}
+		},
+
+		md2html: {
+			allFiles: {
+				files: [{
+					src: ['README.md'],
+					dest: '<%= moduleConfig.dist %>/readme.html'
+				}, {
+					src: ['CHANGELOG.md'], // if you have a CHANGELOG.md file
+					dest: '<%= moduleConfig.dist %>/changelog.html'
+				}]
+			}
+		},
+
+		protractor: {
+			options: {
+				keepAlive: false
+			},
+			e2e: {
+				configFile: 'test/e2e/.protractorConfig.js'
+			}
+		},
+
+		plato: {
+			analyze: {
+				options: {
+					jshint: grunt.file.readJSON('.jshintrc')
+				},
+				files: {
+					'dist/code-analytics': ['src/**/*.js']
+				}
+			}
+		},
+
+		provision: {
+			options: {
+				jarVersion: '1.10.6',
+				config: createEnvironment(
+						require('path').resolve('./target/trade-blotter-uips-server.tar.gz'),
+						kaazingExportConfig
+				)
+			}
+		}
+
+	});
+
+	/*
+	 * TASKS ALIAS - Registering alias tasks - the one to be called from command line
+	 */
+
+	grunt.registerTask('server', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:livereload',
+		'open:server',
+		'watch'
+	]);
+
+	grunt.registerTask('server:external', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:livereloadExternal',
+		'open:serverExternal',
+		'watch'
+	]);
+
+	grunt.registerTask('server:quiet', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:livereload',
+		'watch'
+	]);
+
+	grunt.registerTask('mock', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:livereload',
+		'open:mock',
+		'watch'
+	]);
+
+	grunt.registerTask('test', [
+		'clean:styles',
+		'less',
+		'karma:test'
+	]);
+
+	grunt.registerTask('local', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:e2e',
+		'provision',
+		'open:provisionator',
+		'watch'
+	]);
+
+	grunt.registerTask('e2e', [
+		'clean:styles',
+		'less',
+		'copy:assets',
+		'connect:e2e',
+		'provision',
+		'protractor:e2e'
+	]);
+
+	grunt.registerTask('build', [
+		'clean',
+		'less',
+		'jshint', // code quality
+		'karma:build', //unit tests
+		'concat', // concat css files
+		'requirejs', // concat js and optimize for require
+		'cssmin:minify', // minify css
+		'copy:dist', // copy other assets to dist
+		'copy:assets', // copy assets to dist
+		'md2html:allFiles',
+		'ngmin', // angular pre-process modules for uglify later
+		'uglify', // minify js
+		'makeManifest',
+		'copy:bare',
+		'plato:analyze',
+		'karma:postbuild', // run the unit tests on the dist files
+		'manifestree'
+	]);
+
+	grunt.registerTask('build:skiptest', [
+		'clean:dist',
+		'less',
+		'copy:assets',
+		'concat', // concat css files
+		'requirejs', // concat js and optimize for require
+		'cssmin:minify', // minify css
+		'copy:dist', // copy other assets to dist
+		'ngmin', // angular pre-process modules for uglify later
+		'uglify', // minify js
+		'makeManifest',
+		'copy:bare',
+		'md2html:allFiles',
+		'plato:analyze',
+		'manifestree'
+		// 'jsdoc'
+	]);
+
+	grunt.registerTask('default', ['build']);
+
+	grunt.registerTask('release', [
+		'build:skiptest',
+		'releaseModule',
+		'releaseModuleDependencies'
+	]);
+};
