@@ -1,0 +1,22 @@
+box-size:box-border
+box-size:box-content
+
+uui-core-styles:helper screen-reader
+
+BEM:
+block
+element
+modifier
+
+.banana
+
+.banana__skin{
+
+}
+
+.banana--large{
+
+}
+
+reflow: display:none;
+repaint:  change color 
