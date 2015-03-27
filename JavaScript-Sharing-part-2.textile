@@ -198,4 +198,21 @@ for(var i=0;i<3;i++){
 	     callerDemo(1,2,3);
 	}
 
+-----------good example
+var a = function (x,y){
+  y = function(){
+  
+    console.log(this);
+    x = 2;
+  }
+
+  return function(x){
+    this = null;
+    //var x = un
+    y(); 
+    //console.log(x);
+  }.apply(null,arguments)
+}
+
+a(1); 
 
