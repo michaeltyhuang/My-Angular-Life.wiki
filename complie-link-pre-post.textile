@@ -1,0 +1,78 @@
+http://jsfiddle.net/mrajcok/xfh3f/
+
+---------------------------html
+<div ng-controller="MyCtrl">
+    See console for output.
+    <div d1>
+      <div d2></div>
+      <div d3></div>
+    </div>
+</div>
+
+-----------------------------------js
+var myApp = angular.module('myApp',[]);
+
+myApp.directive('d1', function() {
+    return {
+        controller: function($scope) {
+            console.log('d1 - ctrl');
+            
+        },
+        link:{
+            pre:function(){
+                console.log('d1 pre link');
+            },
+            post:function(){
+                console.log('d1 post link');
+            }
+        }
+        
+    }
+});
+myApp.directive('d2', function() {
+    return {
+        controller: function($scope) {
+            console.log('d2 - ctrl');
+
+        },
+         link:{
+            pre:function(){
+                console.log('d2 pre link');
+            },
+            post:function(){
+                console.log('d2 post link');
+            }
+        }
+    }
+});
+
+myApp.directive('d3', function() {
+    return {
+        controller: function($scope) {
+            console.log('d3 - ctrl');
+
+        },
+         link:{
+            pre:function(){
+                console.log('d3 pre link');
+            },
+            post:function(){
+                console.log('d3 post link');
+            }
+        }
+    }
+});
+
+function MyCtrl($scope) {
+}
+
+//////////////////////////////output
+d1 - ctrl 
+d1 pre link 
+d2 - ctrl 
+d2 pre link
+d2 post link
+d3 - ctrl
+d3 pre link 
+d3 post link
+d1 post link 
