@@ -1,0 +1,23 @@
+var B = function(b){this.b = b};
+var F = function(f){this.f = f};
+
+F.prototype = new B(2);
+F.prototype.addF = function(){console.log('f')};
+B.prototype.addB = function(){console.log('b')};
+B.prototype.constructor = F;
+
+var f = new F(1);
+
+
+
+var B  = function(b){this.b = b};
+B.prototype.addB = function(){console.log('B')};
+
+var S = function(s){this.s = s;}
+var T = function(){}
+
+T.prototype = B.prototype;
+S.prototype = new T();
+S.prototype.addS = function(){console.log('S')};
+
+var s = new S(1);
