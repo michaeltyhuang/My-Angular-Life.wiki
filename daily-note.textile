@@ -1,0 +1,60 @@
+----------------control flow in protractor is like:
+https://github.com/angular/protractor/blob/master/docs/control-flow.md
+
+tips: requirejs.config({})  when configuration is ready ,'callback' in {} will be getCalled
+
+-------------------------------------------------------------tips about notepad++
+compare:
+ctrl + n
+alt + d
+alt + ctrl + d
+
+https://github.com/xufei/Make-Your-Own-AngularJS/blob/master/01.md 
+-----------------------make your own angular 
+http://teropa.info/blog/2013/11/03/make-your-own-angular-part-1-scopes-and-digest.html
+
+----------angular digest study
+if (!$scope.$root.$$phase) {
+  $scope.$digest();
+}
+
+-------------------------------------------------------
+toggle switch:
+1.manual
+
+2.ng-if
+
+3.dynamic build up template string by JSON , config on URL/console
+
+-------------------------------------------javascript sharing Roadmap
+For example,
+1.What is execution context. (VO/AO,this binding,scope chain)
+2.What is bind,call,apply. And how we should use that?
+3.What is closure?
+4.Best practise to comunicate with each other on conponent level in Angular.(I will show it on PTP or Trade-blotter)
+5.How to solve the issue of callback hell?
+6.How Angular directives work?
+7.May be quickly show you how to work with the Latest blotter API.(Thanks Momo)
+8.May be sharing some design pattern of javascript.
+9.The road of message box implementation. (best practise)
+
+-----------------------------------------------Introduction of Object and function in Javascript.
+
+For function: 
+  1.Introduction of different stage of function (create -> invoke -> prepare to run -> actually run)
+  2.what is execution context? (LexicalEnvironment,VariableEnvironment,ThisBinding) or (VO/AO,scope chain,ThisBinding) 
+  3.what is bind, call and apply. And how we should use that.
+  4.what is closure(闭包)?
+
+For Obect : (if we have time)
+  1.inheritance in javascript Object.
+  2.prototype chain ? scope chain ?
+
+
+----------------------------------realm 
+http-challenge-scheme
+
+Negotiate
+Application Negotiate
+Application Basic
+Basic
