@@ -58,3 +58,18 @@ Negotiate
 Application Negotiate
 Application Basic
 Basic
+
+
+
+-----------------my book mark
+http://jsperf.com/
+http://jsfiddle.net/
+http://closure-compiler.appspot.com/home
+http://andyshora.com/promises-angularjs-explained-as-cartoon.html
+http://ndpsoftware.com/git-cheatsheet.html#loc=stash;
+https://github.com/kriskowal/q/wiki/API-Reference
+http://www.javascriptoo.com/
+http://addyosmani.com/blog/digesting-javascript-mvc-pattern-abuse-or-evolution/
+https://skillsmatter.com/skillscasts/3408-mvc-application-structure
+http://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/
+http://www.sitepoint.com/understanding-angulars-apply-digest/
