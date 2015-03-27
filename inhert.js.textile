@@ -21,3 +21,40 @@ S.prototype = new T();
 S.prototype.addS = function(){console.log('S')};
 
 var s = new S(1);
+
+
+
+
+-----------------sharif
+
+Inheritance
+The Original Way
+function BaseClass() {}
+BaseClass.prototype.aMethod = function() {}
+function SubClass() {}
+SubClass.prototype = new BaseClass();
+● Problem is we have to create a new instance of
+BaseClass before we have even created a our SubClass
+instance
+● What if we need to pass parameters to BaseClass?
+These should be passed to our new SubClass which
+then calls the BaseClass constructor (super)
+
+--------------------
+Lasse Reichstein Nielsen Method
+Crockford claims it as his own
+function BaseClass() {}
+BaseClass.prototype.aMethod = function() {}
+function SubClass() {}
+var TmpFn = function() {};
+TmpFn.prototype = BaseClass.prototype;
+SubClass.prototype = new TmpFn();
+
+● Avoids calling new on the BaseClass
+● But, remember when functions are declared, ECMA script
+automatically creates a prototype object with a constructor
+property pointing back to the function... One last step:
+
+SubClass.prototype.constructor = SubClass
+//Otherwise it will inherit the constructor
+from BaseClass
