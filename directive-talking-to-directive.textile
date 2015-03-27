@@ -1,0 +1,8 @@
+http://stackoverflow.com/questions/18245388/communicating-with-sibling-directives
+
+for require
+
+1.require on the element, using require: "directiveName"
+2.tell angular to search up the DOM tree using require: "^directiveName"
+3.or require: "^?directiveName" if you don't necessarily need the parent controller
+4.or require: "^\?directiveName" if you don't necessarily need the parent DOM wrapper
